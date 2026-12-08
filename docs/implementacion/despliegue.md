@@ -40,8 +40,8 @@ La migración inicial de Neon se aplicó manualmente desde una copia con el esqu
 - [x] CORS permite el origen del frontend. La autenticación conserva sus controles propios.
 - [x] Neon registró la migración inicial.
 - [x] Tomás y Nazareno realizaron recorridos online con dueño y empleado.
-- [ ] Comparar saldo e historial tras reiniciar la aplicación.
-- [ ] Restaurar un respaldo en una base separada y comprobar su contenido.
+- [x] Comparar saldo e historial tras reiniciar la aplicación.
+- [x] Restaurar un respaldo en una base separada y comprobar su contenido.
 - [x] Se documentan proveedor, comandos efectivos, variables sin valores secretos y URL de acceso.
 
 El mínimo del campus es un componente principal online. El objetivo del proyecto es poder usar la aplicación completa desde una URL. Ninguno de estos puntos se marca como cumplido por haber funcionado localmente.
@@ -105,10 +105,35 @@ En una nueva comprobación pública, el 20/11 el frontend respondió HTTP 200 y 
 
 ## Persistencia y recuperación para la defensa
 
-1. Tomás anota el saldo y el último movimiento de `DEMO01` en producción, con hora y cantidad. Coordina el momento con Nazareno para que el reinicio no interrumpa su prueba cruzada.
-2. En Render, abre **Deploys → Manual Deploy → Restart service** y espera que vuelva a **Live**. Esa acción inicia otra instancia con el mismo commit y configuración. [Reinicio en Render](https://render.com/docs/deploys#restarting-a-service).
-3. Vuelve a abrir [la app](https://stock-manager-plum-phi.vercel.app/), entra y compara el saldo y el historial. Anota el resultado antes y después como evidencia de persistencia.
-4. Después de las pruebas, exporta un respaldo con `pg_dump` en formato personalizado (`-Fc`) usando el endpoint directo de Neon y un cliente PostgreSQL de versión compatible. Guarda el archivo fuera del repositorio en una ubicación privada porque contiene datos de negocio y hashes de cuentas. Inspecciona el índice con `pg_restore --list`.
-5. Para ensayar recuperación, restaura el archivo completo con `pg_restore --single-transaction --no-owner --no-acl` en una base nueva y vacía. Comprueba los usuarios y el producto de demo allí. Si hubiera que recuperar el servicio, apunta Render a la base restaurada tras comprobar su contenido y repite el login y el recorrido de inventario. [Exportación y restauración en Neon](https://neon.com/docs/import/migrate-from-postgres).
+### Reinicio comprobado el 20/11/2026
 
-El reinicio con comparación y el respaldo con restauración todavía están pendientes de ejecución. Al completarlos, registrar fecha, responsable, versión, saldo e historial antes y después, y comprobaciones en la base restaurada. Guardar el respaldo en privado.
+Tomás consultó `NAZA01` en producción, reinició el servicio `stock-manager` en Render y volvió a consultar el producto. Render confirmó el reinicio y mostró el servicio en **Live** con el commit `9e8d5a7`. [Procedimiento de reinicio](https://render.com/docs/deploys#restarting-a-service)
+
+| Comprobación | Antes del reinicio | Después del reinicio |
+|---|---|---|
+| Saldo de `NAZA01` | 5 unidades | 5 unidades |
+| Historial | 3 movimientos, con cantidades +6, −2 y +1 | Los mismos 3 movimientos |
+| Último movimiento | Reposición de +1 unidad por Empleado de demo, 20/11/2026 a la 01:04, hora argentina | Misma operación, responsable y hora |
+
+El saldo y el historial del producto de demo se conservaron tras el reinicio de la API.
+
+### Respaldo y ensayo de restauración — 20/11/2026
+
+1. Exportar un respaldo con `pg_dump` en formato personalizado (`-Fc`), usando la conexión directa de Neon y un cliente PostgreSQL compatible. Guardarlo en una ubicación privada fuera del repositorio porque contiene datos de negocio y hashes de cuentas.
+2. Inspeccionar el índice con `pg_restore --list`. Para una restauración directa, usar un destino compatible con la versión de origen y ejecutar `pg_restore --single-transaction --no-owner --no-acl` en una base separada, nueva y vacía.
+3. Comprobar los usuarios, el saldo y el historial de `NAZA01` en la base restaurada. Si hubiera que recuperar el servicio, apuntar Render a la base restaurada tras comprobar su contenido y repetir el login y el recorrido de inventario. [Exportación y restauración en Neon](https://neon.com/docs/import/migrate-from-postgres)
+
+Exportamos el respaldo `stock-manager-20261120-185112.dump` de Neon con `pg_dump` 18.6, comprobamos su índice (25.054 bytes) y ensayamos la restauración en una base PostgreSQL 18.6 nueva y temporal en Windows.
+
+El primer intento directo mostró una incompatibilidad. El servidor de origen era PostgreSQL 18.7 y el cliente 18.6 incluyó en el archivo instrucciones `ALTER COLUMN ... SET (pg_attver=...)` que el destino 18.6 rechaza. El nuevo atributo de versión forma parte de PostgreSQL 18.7. [Notas de PostgreSQL 18.7](https://www.postgresql.org/docs/18/release-18-7.html) · [Compatibilidad de volcados](https://www.postgresql.org/message-id/E1xQQFr-000000003OT-3txh%40gemulon.postgresql.org)
+
+Para repetir el ensayo en 18.6, se extrae una copia con `pg_restore --no-owner --no-acl --file restauracion.sql`. En esa copia se omiten únicamente las sentencias `ALTER TABLE ONLY ... ALTER COLUMN ... SET (pg_attver=...)` de la definición del esquema, antes de los datos. Después se ejecuta `psql -X -v ON_ERROR_STOP=1 --single-transaction -f restauracion.sql` contra la base vacía. En este ensayo se omitieron 53 sentencias de ese tipo y se comprobó por SHA-256 que el archivo original se conservó íntegro.
+
+| Comprobación en la base recuperada | Resultado |
+|---|---|
+| Migración inicial | Presente y completada |
+| Cuentas de demo | Una cuenta activa por rol, dueño y empleado |
+| Saldo de `NAZA01` | 5 unidades, igual a la suma de los movimientos |
+| Historial de `NAZA01` | Tres movimientos con cantidades +6, −2 y +1. Última reposición el 20/11/2026 a la 01:04, hora argentina |
+
+El ensayo recuperó el esquema y los datos del respaldo. Las comprobaciones de la base local se hicieron por SQL. El respaldo original se conserva en la carpeta privada de Windows.

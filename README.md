@@ -2,7 +2,7 @@
 
 Trabajo Final Integrador — Tecnicatura Universitaria en Programación, UTN.
 
-[Abrir Stock Manager](https://stock-manager-plum-phi.vercel.app/) · [Estado de la API y de la base](https://stock-manager-jome.onrender.com/api/health)
+[Abrir Stock Manager](https://stock-manager-plum-phi.vercel.app/) · [Estado de la API y de la base](https://stock-manager-jome.onrender.com/api/health) · [Informe Final (PDF)](docs/entrega-final/Informe%20TFI%20-%20Stock%20Manager.pdf) · [Video de presentación (YouTube)](https://www.youtube.com/watch?v=rBzb6ms1JTo)
 
 ## Integrantes
 
@@ -11,7 +11,7 @@ Trabajo Final Integrador — Tecnicatura Universitaria en Programación, UTN.
 | Tomás Anchorena | Coordinación de la base inicial, catálogo y reposición. Configuración del despliegue. |
 | Nazareno Romero | Coordinación de acceso e inventario. Verificación local del conjunto. |
 
-Ambos revisaron etapas y probaron la demo publicada. Se usaron Codex y Claude para generar código y asistir en pruebas, revisiones y documentación.
+Organizamos el desarrollo en etapas con revisiones cruzadas y probamos en conjunto la demo publicada. Nos apoyamos en asistentes de IA para agilizar tareas de codificación, pruebas y documentación, manteniendo siempre el criterio arquitectónico y la validación funcional a cargo del equipo.
 
 ## Descripción
 
@@ -19,7 +19,9 @@ Sistema web de inventario y reposición para pequeños comercios minoristas, com
 
 El MVP separa los datos por comercio y tiene dos roles. Dueño y empleado registran reposiciones y salidas. El dueño administra el catálogo, realiza ajustes y genera listas copiables o exportables en CSV.
 
-La publicación usa un comercio con datos ficticios. Para probarla se necesita una cuenta habilitada por el equipo. Tras un período de inactividad, Render puede demorar en responder. Si ocurre, abrí el enlace de estado de la API y esperá a que indique `"database":"connected"` antes de iniciar sesión.
+La aplicación publicada utiliza un **comercio ficticio con datos de prueba**; la prueba piloto con un comercio real no se realizó en esta entrega y quedó planteada como trabajo futuro.
+
+**Acceso a la demo para tutor y comité evaluador:** las credenciales de las cuentas de demostración (`Dueño` y `Empleado`) se envían a la tutora y al comité evaluador a través de la **mensajería del campus virtual** (o pueden solicitarse por correo institucional del grupo), manteniendo las contraseñas fuera del repositorio. Tras 15 minutos de inactividad, Render Free suspende la API y demora alrededor de un minuto en reactivarse; ante una demora inicial, abrí el enlace de estado de la API y esperá a que indique `"database":"connected"` antes de iniciar sesión.
 
 ## Estado y entregas
 
@@ -27,10 +29,10 @@ La publicación usa un comercio con datos ficticios. Para probarla se necesita u
 |---|---|---|
 | Entrega 1: propuesta y viabilidad | Aprobada por la tutora | 01/09/2026 (aprobación) |
 | Entrega 2: diseño y módulos | Aprobada por la tutora; habilitada la implementación | 27/09/2026 (entrega); correcciones del 29/09 |
-| Implementación y despliegue | Sistema publicado y probado online por ambos integrantes. Falta comprobar persistencia y restauración | 20/11/2026 (estado verificado) |
-| Entrega final | PDF final y video en preparación. El piloto con un comercio real sigue pendiente | 21/11/2026 (fecha de referencia del equipo) |
+| Implementación y despliegue | Sistema publicado y probado online por ambos integrantes. Persistencia verificada tras reiniciar Render y respaldo restaurado en una base local separada | 20/11/2026 (estado verificado) |
+| Entrega final | Completa: [Informe Final (PDF)](docs/entrega-final/Informe%20TFI%20-%20Stock%20Manager.pdf) y [Video de presentación (YouTube)](https://www.youtube.com/watch?v=rBzb6ms1JTo) con subtítulos en inglés. Validado sobre comercio ficticio con datos de prueba; el piloto con comercio real quedó como trabajo futuro | 08/12/2026 |
 
-La validación online incluyó catálogo, movimientos, alertas y exportación CSV, con controles distintos para dueño y empleado. Los resultados y las verificaciones pendientes están en el [registro de despliegue](docs/implementacion/despliegue.md).
+La validación online incluyó catálogo, movimientos, alertas y exportación CSV, con controles distintos para dueño y empleado. Los resultados de despliegue, persistencia y recuperación están documentados en el [registro de despliegue](docs/implementacion/despliegue.md).
 
 ## Stack definido
 
@@ -42,6 +44,11 @@ La validación online incluyó catálogo, movimientos, alertas y exportación CS
 | Acceso a datos | Prisma ORM 7 |
 
 ## Documentación
+
+### Entrega final
+
+- [Informe Final en PDF](docs/entrega-final/Informe%20TFI%20-%20Stock%20Manager.pdf) — Documento completo del proyecto (Grupo 207).
+- [Video de presentación y demo en YouTube](https://www.youtube.com/watch?v=rBzb6ms1JTo) — Recorrido funcional con roles de dueño y empleado, pruebas, dificultad técnica resuelta y trabajo futuro (subtítulos en inglés disponibles).
 
 ### Primera entrega
 
@@ -86,6 +93,8 @@ El desarrollo local tiene un seed y la publicación utiliza un script de prepara
 ├── package.json                 # Comandos y workspaces
 ├── package-lock.json            # Dependencias reproducibles
 ├── docs/
+│   ├── entrega-final/
+│   │   └── Informe TFI - Stock Manager.pdf
 │   ├── implementacion/         # Despliegue y evidencia técnica
 │   ├── TFI_Entrega1_Anchorena_Romero.pdf
 │   └── segunda_entrega/
@@ -179,4 +188,5 @@ Si hay conexiones abiertas, PostgreSQL rechazará el borrado; cerralas antes de 
 - **Septiembre de 2026.** Se aprobó la propuesta y se completó el diseño. Las correcciones documentaron la normalización y el stock derivado, incorporaron CSV y verificaron el esquema en PostgreSQL.
 - **Octubre de 2026.** Se preparó el entorno, se versionó la migración y se verificó la instalación desde cero en dos equipos.
 - **5 al 14 de noviembre de 2026.** Se incorporaron acceso, catálogo, movimientos, alertas y reposición. Se integraron las correcciones de las revisiones cruzadas.
-- **18 al 20 de noviembre de 2026.** Se corrigió el manejo de la zona horaria, se publicó el sistema y se verificó online con ambos roles.
+- **18 al 20 de noviembre de 2026.** Se corrigió el manejo de la zona horaria, se publicó el sistema y se verificó online con ambos roles, reinicio de Render y restauración de respaldo.
+- **Diciembre de 2026.** Se incorporó el Informe Final en PDF (`docs/entrega-final/`), se publicó el video explicativo en YouTube con subtítulos en inglés y se cerró la documentación final del repositorio.
